@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>支付宝·市民中心 低保真可点击原型（现有）</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{background:#dcdcdc;font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;color:#222;display:flex;align-items:center;justify-content:center}
+.phone{position:relative;width:375px;height:812px;background:#fff;overflow:hidden;box-shadow:0 14px 44px rgba(0,0,0,.28)}
+@media(max-width:430px){body{display:block}.phone{width:100vw;height:100vh;box-shadow:none}}
+.screen{position:absolute;inset:0;display:none;flex-direction:column;background:#fff}
+.screen.on{display:flex}
+.status{flex:0 0 42px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;font-size:13px;font-weight:700}
+.sig{display:flex;align-items:flex-end;gap:2px}
+.sig i{display:block;width:3px;background:#222}
+.sig i:nth-child(1){height:4px}.sig i:nth-child(2){height:7px}.sig i:nth-child(3){height:10px}.sig i:nth-child(4){height:13px}
+.batt{width:22px;height:11px;border:1.5px solid #222;border-radius:3px;position:relative}
+.batt:after{content:"";position:absolute;right:-4px;top:3px;width:2px;height:5px;background:#222;border-radius:0 1px 1px 0}
+.batt i{position:absolute;left:2px;top:2px;bottom:2px;width:14px;background:#222;border-radius:1px}
+.nav{flex:0 0 52px;display:flex;align-items:center;justify-content:center;position:relative;padding:0 14px}
+.nav h1{font-size:17px;margin:0;font-weight:700}
+.nav .l{position:absolute;left:8px;top:0;bottom:0;display:flex;align-items:center;padding:0 8px;font-size:24px;cursor:pointer;user-select:none}
+.nav .r{position:absolute;right:12px;top:0;bottom:0;display:flex;align-items:center;font-size:13px;color:#666;cursor:pointer}
+.content{flex:1;overflow-y:auto;padding:0 14px 14px;-webkit-overflow-scrolling:touch}
+.search{height:36px;border-radius:18px;background:#f0f0f0;border:1px solid #ddd;display:flex;align-items:center;padding:0 14px;color:#999;font-size:13px;margin:6px 0 12px}
+.hero{height:78px;border-radius:10px;background:#f2f2f2;border:1px solid #ddd;display:flex;align-items:center;justify-content:center;color:#999;font-size:12px;margin-bottom:12px}
+h2.sec{font-size:15px;margin:14px 0 8px;display:flex;justify-content:space-between;align-items:center}
+h2.sec span{font-size:12px;color:#999;font-weight:400}
+.grid{display:grid;gap:10px 0}
+.g5{grid-template-columns:repeat(5,1fr)}
+.g4{grid-template-columns:repeat(4,1fr)}
+.g3{grid-template-columns:repeat(3,1fr)}
+.item{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:12px;cursor:pointer;padding:2px 0;border-radius:8px}
+.item .ic{width:38px;height:38px;border-radius:9px;background:#e6e6e6;border:1px solid #ccc;display:flex;align-items:center;justify-content:center;font-size:10px;color:#999}
+.item.on .ic{border:2px solid #222;background:#e9e9e9}
+.banner{height:62px;border-radius:10px;background:#f2f2f2;border:1px solid #ddd;display:flex;align-items:center;justify-content:center;color:#999;font-size:12px;margin:10px 0}
+.row{display:flex;align-items:center;justify-content:space-between;padding:14px 4px;border-bottom:1px solid #eee;cursor:pointer;font-size:14px}
+.row small{display:block;color:#999;font-size:11px;margin-top:3px}
+.row .arr{color:#bbb;font-size:18px}
+.card{border:1px solid #e2e2e2;border-radius:10px;padding:12px;margin:8px 0}
+.kv{display:flex;justify-content:space-between;font-size:13px;padding:7px 0;color:#333}
+.kv b{font-weight:400;color:#666}
+.amt{font-size:34px;font-weight:700;letter-spacing:-.5px}
+.btn{display:block;width:100%;height:46px;border-radius:23px;border:none;background:#333;color:#fff;font-size:15px;font-weight:700;margin:10px 0 0;cursor:pointer;font-family:inherit}
+.btn.line{background:#fff;color:#222;border:1.5px solid #333}
+.btn:active{opacity:.85}
+.tabbar{flex:0 0 56px;border-top:1px solid #e5e5e5;display:flex;align-items:center;justify-content:space-around;font-size:11px;color:#888}
+.tabbar div{display:flex;flex-direction:column;align-items:center;gap:3px}
+.tabbar .b{width:20px;height:20px;border-radius:6px;background:#e6e6e6;border:1px solid #ccc}
+.tabbar .a{color:#222;font-weight:700}
+.mask{position:absolute;inset:0;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;z-index:5}
+.modal{width:82%;background:#fff;border-radius:16px;padding:22px 18px;text-align:center}
+.modal h3{margin:0 0 14px;font-size:16px}
+.face{width:110px;height:110px;border-radius:50%;background:#efefef;border:2px dashed #bbb;margin:0 auto 12px;display:flex;align-items:center;justify-content:center;color:#999;font-size:12px}
+.modal p{font-size:12px;color:#666;line-height:1.7;margin:0 0 14px}
+.chk{display:flex;gap:8px;align-items:flex-start;font-size:12px;color:#555;padding:8px 0}
+.chk input{margin-top:2px}
+.center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 24px}
+.big-ok{width:76px;height:76px;border-radius:50%;border:3px solid #333;display:flex;align-items:center;justify-content:center;font-size:38px;margin-bottom:16px}
+.big-err{width:76px;height:76px;border-radius:50%;border:3px solid #333;display:flex;align-items:center;justify-content:center;font-size:38px;font-weight:700;margin-bottom:16px}
+.toolbar{position:fixed;top:12px;right:12px;display:flex;gap:8px;z-index:20}
+.toolbar button{font-family:inherit;font-size:12px;padding:7px 12px;border-radius:16px;border:1px solid #999;background:#fff;cursor:pointer}
+body.hot .tap{outline:1.5px dashed #666;outline-offset:2px}
+.hint{position:fixed;left:12px;bottom:12px;font-size:11px;color:#666;z-index:20}
+@media(max-width:430px){.toolbar{top:auto;bottom:76px;right:8px}.hint{display:none}}
+</style>
+</head>
+<body>
+<div class="toolbar">
+  <button onclick="document.body.classList.toggle('hot')">显示热区</button>
+  <button onclick="reset()">回到首页</button>
+</div>
+<div class="phone" id="phone">
+
+<!-- 1 首页 -->
+<section class="screen on" id="s1">
+  <div class="status"><span>9:41</span><span class="sig"><i></i><i></i><i></i><i></i><span class="batt"><i></i></span></span></div>
+  <div class="content">
+    <div class="search">🔍 搜索：市民中心 / 社保</div>
+    <div class="hero">扫一扫 / 收付款 大图标区（示意）</div>
+    <h2 class="sec">最近使用</h2>
+    <div class="grid g5">
+      <div class="item"><div class="ic">图</div>扫一扫</div>
+      <div class="item"><div class="ic">图</div>收付款</div>
+      <div class="item"><div class="ic">图</div>出行</div>
+      <div class="item"><div class="ic">图</div>卡包</div>
+      <div class="item tap" onclick="go('s2')"><div class="ic">图</div>更多</div>
+    </div>
+    <h2 class="sec">全部应用</h2>
+    <div class="grid g5">
+      <div class="item tap" onclick="go('s3')"><div class="ic">图</div>市民中心</div>
+      <div class="item"><div class="ic">图</div>生活缴费</div>
+      <div class="item"><div class="ic">图</div>蚂蚁森林</div>
+      <div class="item"><div class="ic">图</div>余额宝</div>
+      <div class="item"><div class="ic">图</div>花呗</div>
+      <div class="item"><div class="ic">图</div>转账</div>
+      <div class="item"><div class="ic">图</div>信用卡</div>
+      <div class="item"><div class="ic">图</div>医疗健康</div>
+      <div class="item"><div class="ic">图</div>更多</div>
+      <div class="item"><div class="ic">图</div>编辑</div>
+    </div>
+    <div class="banner">运营 Banner / 活动位</div>
+    <h2 class="sec">为你推荐</h2>
+    <div class="row"><span>推荐内容标题<small>副标题 / 来源</small></span><span class="arr">›</span></div>
+    <div class="row"><span>推荐内容标题<small>副标题 / 来源</small></span><span class="arr">›</span></div>
+  </div>
+  <div class="tabbar"><div class="a"><span class="b"></span>首页</div><div><span class="b"></span>理财</div><div><span class="b"></span>消息</div><div><span class="b"></span>我的</div></div>
+</section>
+
+<!-- 2 全部应用 -->
+<section class="screen" id="s2">
+  <div class="status"><span>9:41</span><span class="sig"><i></i><i></i><i></i><i></i><span class="batt"><i></i></span></span></div>
+  <div class="nav"><div class="l tap" onclick="back()">‹</div><h1>全部应用</h1><div class="r">编辑</div></div>
+  <div class="content">
+    <div class="search">🔍 搜索应用</div>
+    <h2 class="sec">最近使用</h2>
+    <div class="grid g5">
+      <div class="item"><div class="ic">图</div>扫一扫</div>
+      <div class="item"><div class="ic">图</div>收付款</div>
+      <div class="item"><div class="ic">图</div>出行</div>
+      <div class="item"><div class="ic">图</div>卡包</div>
+      <div class="item"><div class="ic">图</div>更多</div>
+    </div>
+    <h2 class="sec">便民生活</h2>
+    <div class="grid g5">
+      <div class="item tap on" onclick="go('s3')"><div class="ic">图</div>市民中心</div>
+      <div class="item"><div class="ic">图</div>生活缴费</div>
+      <div class="item"><div class="ic">图</div>医疗健康</div>
+      <div class="item"><div class="ic">图</div>车主服务</div>
+      <div class="item"><div class="ic">图</div>更多</div>
+    </div>
+    <h2 class="sec">财富管理</h2>
+    <div class="grid g5">
+      <div class="item"><div class="ic">图</div>余额宝</div>
+      <div class="item"><div class="ic">图</div>花呗</div>
+      <div class="item"><div class="ic">图</div>借呗</div>
+      <div class="item"><div class="ic">图</div>基金</div>
+      <div class="item"><div class="ic">图</div>更多</div>
+    </div>
+    <h2 class="sec">生活服务</h2>
+    <div class="grid g5">
+      <div class="item"><div class="ic">图</div>话费充值</div>
+      <div class="item"><div class="ic">图</div>电影演出</div>
+      <div class="item"><div class="ic">图</div>酒店</div>
+      <div class="item"><div class="ic">图</div>外卖</div>
+      <div class="item"><div class="ic">图</div>更多</div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 市民中心首页 -->
+<section class="screen" id="s3">
+  <div class="status"><span>9:41</span><span class="sig"><i></i><i></i><i></i><i></i><span class="batt"><i></i></span></span></div>
+  <div class="content" style="padding-top:6px">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+      <div class="tap" onclick="go('s4')" style="font-size:15px;font-weight:700">沧州市 ▾</div>
+      <div class="search" style="flex:1;margin:0">🔍 搜索服务名称</div>
+      <div style="width:26px;height:26px;border:1.5px solid #555;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;color:#666">信</div>
+    </div>
+    <div class="banner" style="margin-top:0">城市服务 Banner（运营位）</div>
+    <h2 class="sec">我的服务<span>编辑</span></h2>
+    <div class="grid g4" style="border:1.5px dashed #aaa;border-radius:10px;padding:10px 0">
+      <div class="item"><div class="ic">图</div>社保查询</div>
+      <div class="item"><div class="ic">图</div>公积金</div>
+      <div class="item"><div class="ic">图</div>医保</div>
+      <div class="item"><div class="ic">图</div>违章查缴</div>
+      <div class="item"><div class="ic">图</div>生活缴费</div>
+      <div class="item"><div class="ic">图</div>更多</div>
+    </div>
+    <h2 class="sec">为你推荐<span>换一换</span></h2>
+    <div style="display:flex;gap:10px">
+      <div class="card" style="flex:1;text-align:center;color:#666;font-size:12px"><div style="height:54px;background:#eee;border-radius:6px;margin-bottom:8px"></div>推荐服务卡片</div>
+      <div class="card" style="flex:1;text-align:center;color:#666;font-size:12px"><div style="height:54px;background:#eee;border-radius:6px;margin-bottom:8px"></div>推荐服务卡片</div>
+    </div>
+    <h2 class="sec">服务分类</h2>
+    <div class="grid g4">
+      <div class="item tap" onclick="go('s5')"><div class="ic">图</div>社会保障</div>
+      <div class="item"><div class="ic">图</div>医疗保障</div>
+      <div class="item"><div class="ic">图</div>公积金</div>
+      <div class="item"><div class="ic">图</div>交通出行</div>
+      <div class="item"><div class="ic">图</div>公安户政</div>
+      <div class="item"><div class="ic">图</div>教育就业</div>
+      <div class="item"><div class="ic">图</div>婚育收养</div>
+      <div class="item"><div class="ic">图</div>更多</div>
+    </div>
+  </div>
+  <div class="tabbar"><div class="a"><span class="b"></span>首页</div><div><span class="b"></span>理财</div><div><span class="b"></span>消息</div><div><span class="b"></span>我的</div></div>
+</section>
+
+<!-- 4 城市切换 -->
+<section class="screen" id="s4">
+  <div class="status"><span>9:41</span><span class="sig"><i></i><i></i><i></i><i></i><span class="batt"><i></i></span></span></div>
+  <div class="nav"><div class="l tap" onclick="back()">‹</div><h1>选择城市</h1></div>
+  <div class="content">
+    <h2 class="sec">当前定位</h2>
+    <div class="card tap" onclick="back()"><b>河北省 · 沧州市</b><small style="display:block;color:#999;font-size:11px;margin-top:4px">GPS 定位，可能与参保地不一致</small></div>
+    <h2 class="sec">热门城市</h2>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">
+      <div class="card" style="text-align:center;margin:0;padding:10px;font-size:13px">北京</div>
+      <div class="card" style="text-align:center;margin:0;padding:10px;font-size:13px">上海</div>
+      <div class="card" style="text-align:center;margin:0;padding:10px;font-size:13px">广州</div>
+      <div class="card" style="text-align:center;margin:0;padding:10px;font-size:13px">深圳</div>
+      <div class="card" style="text-align:center;margin:0;padding:10px;font-size:13px">天津</div>
+      <div class="card" style="text-align:center;margin:0;padding:10px;font-size:13px">石家庄</div>
+      <div class="card" style="text-align:center;margin:0;padding:10px;font-size:13px">保定</div>
+      <div class="card" style="text-align:center;margin:0;padding:10px;font-size:13px">沧州</div>
+    </div>
+    <h2 class="sec">按拼音选择</h2>
+    <div style="color:#666;font-size:13px;line-height:2.2">A　B　C　D　F　G　H　J　L　S　T　X　Z</div>
+  </div>
+</section>
+
+<!-- 5 社会保障 -->
+<section class="screen" id="s5">
+  <div class="status"><span>9:41</span><span class="sig"><i></i><i></i><i></i><i></i><span class="batt"><i></i></span></span></div>
+  <div class="nav"><div class="l tap" onclick="back()">‹</div><h1>社会保障</h1></div>
+  <div class="content">
+    <div class="search">🔍 搜索社保服务</div>
+    <div style="font-size:11px;color:#999;margin-bottom:4px">社会保障 · 共 12 项服务</div>
+    <div class="row"><span>社保查询<small>养老 / 医疗 / 失业参保状态</small></span><span class="arr">›</span></div>
+    <div class="row"><span>社保缴费记录<small>按年度查询缴费明细</small></span><span class="arr">›</span></div>
+    <div class="row"><span>个人参保证明<small>在线开具、下载 PDF</small></span><span class="arr">›</span></div>
+    <div class="row tap" onclick="go('s6')"><span>城乡居民医保缴费<small>居民医保参保缴费</small></span><span class="arr">›</span></div>
+    <div class="row"><span>社保卡服务<small>申领 / 挂失 / 激活</small></span><span class="arr">›</span></div>
+    <div class="row"><span>失业保险金申领<small>需先完成失业登记</small></span><span class="arr">›</span></div>
+    <div class="row"><span>灵活就业人员参保<small>个体劳动者参保登记</small></span><span class="arr">›</span></div>
+    <div class="row"><span>养老金资格认证<small>领取待遇人员年度认证</small></span><span class="arr">›</span></div>
+  </div>
+</section>
+
+<!-- 6 人脸核验 -->
+<section class="screen" id="s6">
+  <div class="status"><span>9:41</span><span class="sig"><i></i><i></i><i></i><i></i><span class="batt"><i></i></span></span></div>
+  <div class="nav"><div class="l tap" onclick="back()">‹</div><h1>城乡居民医保缴费</h1></div>
+  <div class="content" style="opacity:.35">
+    <div class="card">参保信息校验中…</div><div class="card">缴费年度与金额</div><div class="card">缴费须知</div>
+  </div>
+  <div class="mask">
+    <div class="modal">
+      <h3>请完成身份验证</h3>
+      <div class="face">人脸框</div>
+      <p>根据实名认证要求，办理社保缴费需核验本人身份。</p>
+      <button class="btn tap" onclick="go('s7')">开始刷脸</button>
+    </div>
+  </div>
+</section>
+
+<!-- 7 校验中 -->
+<section class="screen" id="s7">
+  <div class="status"><span>9:41</span><span class="sig"><i></i><i></i><i></i><i></i><span class="batt"><i></i></span></span></div>
+  <div class="nav"><h1>城乡居民医保缴费</h1></div>
+  <div class="center">
+    <div style="width:44px;height:44px;border:4px solid #ddd;border-top-color:#333;border-radius:50%;animation:sp 1s linear infinite"></div>
+    <p style="margin-top:18px;font-weight:700">正在校验参保信息…</p>
+    <p style="color:#999;font-size:12px">预计 1-3 秒</p>
+    <p style="font-size:11px;color:#999;margin-top:30px">（演示：2 秒后自动进入下一页）</p>
+    <p style="font-size:11px;color:#666;text-decoration:underline" class="tap" onclick="go('s8')">异常演示：未查询到参保信息</p>
+  </div>
+  <style>@keyframes sp{to{transform:rotate(360deg)}}</style>
+</section>
+
+<!-- 8 未查询到 -->
+<section class="screen" id="s8">
+  <div class="status"><span>9:41</span><span class="sig"><i></i><i></i><i></i><i></i><span class="batt"><i></i></span></span></div>
+  <div class="nav"><div class="l tap" onclick="go('s9')">‹</div><h1>城乡居民医保缴费</h1></div>
+  <div class="content" style="display:flex;flex-direction:column;align-items:center;justify-content:center">
+    <div class="big-err">!</div>
+    <h2 style="margin:0 0 10px;font-size:18px">未查询到参保信息</h2>
+    <p style="color:#666;font-size:12px;line-height:1.8;text-align:center">系统未查询到你在当前参保地（沧州市）的城乡居民医保参保登记，请先办理参保登记后再缴费。</p>
+    <button class="btn">去办理参保登记</button>
+    <button class="btn line tap" onclick="go('s9')">返回</button>
+    <p style="font-size:10px;color:#aaa;margin-top:12px">错误码：YB-2026-1103</p>
+  </div>
+</section>
+
+<!-- 9 缴费确认 -->
+<section class="screen" id="s9">
+  <div class="status"><span>9:41</span><span class="sig"><i></i><i></i><i></i><i></i><span class="batt"><i></i></span></span></div>
+  <div class="nav"><div class="l tap" onclick="back()">‹</div><h1>城乡居民医保缴费</h1></div>
+  <div class="content">
+    <h2 class="sec" style="margin-top:6px">参保信息</h2>
+    <div class="card">
+      <div class="kv"><b>参保地</b><span>河北省 沧州市 运河区</span></div>
+      <div class="kv"><b>参保人</b><span>谭**</span></div>
+      <div class="kv"><b>身份证号</b><span>1309**********0418</span></div>
+      <div class="kv"><b>缴费年度</b><span>2027 年度</span></div>
+      <div class="kv"><b>参保类型</b><span>城乡居民基本医疗保险</span></div>
+    </div>
+    <h2 class="sec">缴费金额</h2>
+    <div class="card" style="background:#fafafa">
+      <div style="display:flex;justify-content:space-between;align-items:flex-end"><span>应缴金额</span><span class="amt">400.00</span></div>
+      <div style="font-size:11px;color:#999;margin-top:4px">含财政补助 670 元，个人缴费部分</div>
+    </div>
+    <p style="font-size:12px;color:#666;line-height:1.7">缴费成功后不支持退费；如需票据，可在“我的办件”中下载电子缴费凭证。</p>
+    <label class="chk"><input type="checkbox" id="agree" onchange="document.getElementById('pay').disabled=!this.checked">我已阅读并同意《社保费缴纳协议》</label>
+    <button class="btn tap" id="pay" disabled style="opacity:.5" onclick="go('s10')">确认缴费</button>
+    <p style="text-align:center;margin-top:14px;font-size:11px;color:#999;text-decoration:underline" class="tap" onclick="go('s8')">异常演示：未查询到参保信息</p>
+  </div>
+</section>
+
+<!-- 10 收银台 -->
+<section class="screen" id="s10">
+  <div class="status"><span>9:41</span><span class="sig"><i></i><i></i><i></i><i></i><span class="batt"><i></i></span></span></div>
+  <div class="nav"><div class="l tap" onclick="back()">‹</div><h1>确认付款</h1></div>
+  <div class="content">
+    <div style="text-align:center;margin:22px 0 6px"><div class="amt" style="font-size:40px">400.00</div><div style="color:#999;font-size:12px">城乡居民医保 · 2027 年度</div></div>
+    <h2 class="sec">支付方式</h2>
+    <div class="card" style="display:flex;align-items:center;gap:12px"><span style="width:16px;height:16px;border:1.5px solid #888;border-radius:50%;display:inline-flex;align-items:center;justify-content:center"><span style="width:8px;height:8px;background:#333;border-radius:50%"></span></span><div>余额宝<small style="display:block;color:#999;font-size:11px">可用 2,860.00</small></div></div>
+    <div class="card" style="display:flex;align-items:center;gap:12px"><span style="width:16px;height:16px;border:1.5px solid #888;border-radius:50%"></span><div>花呗<small style="display:block;color:#999;font-size:11px">可用 3,000.00</small></div></div>
+    <div class="card" style="display:flex;align-items:center;gap:12px"><span style="width:16px;height:16px;border:1.5px solid #888;border-radius:50%"></span><div>招商银行储蓄卡(1234)</div></div>
+    <div style="height:90px"></div>
+    <button class="btn tap" onclick="go('s11')">立即支付</button>
+  </div>
+</section>
+
+<!-- 11 成功 -->
+<section class="screen" id="s11">
+  <div class="status"><span>9:41</span><span class="sig"><i></i><i></i><i></i><i></i><span class="batt"><i></i></span></span></div>
+  <div class="nav"><h1>缴费结果</h1></div>
+  <div class="content" style="display:flex;flex-direction:column;align-items:center">
+    <div class="big-ok">✓</div>
+    <h2 style="margin:0;font-size:20px">缴费成功</h2>
+    <p style="color:#666;font-size:12px;margin:6px 0 16px">2027 年度城乡居民基本医疗保险</p>
+    <div class="card" style="width:100%">
+      <div class="kv"><b>缴费金额</b><span>¥ 400.00</span></div>
+      <div class="kv"><b>缴费时间</b><span>2026-11-27 15:42:10</span></div>
+      <div class="kv"><b>参保地</b><span>沧州市 运河区</span></div>
+      <div class="kv"><b>订单号</b><span>20261127154210000123</span></div>
+    </div>
+    <div class="card" style="width:100%;display:flex;justify-content:space-between"><b style="font-size:13px">电子缴费凭证</b><span style="font-size:12px;color:#666">查看 ›</span></div>
+    <button class="btn tap" onclick="toast('凭证已保存到相册（演示）')">保存凭证到相册</button>
+    <button class="btn line tap" onclick="go('s12')">完成</button>
+  </div>
+</section>
+
+<!-- 12 我的办件 -->
+<section class="screen" id="s12">
+  <div class="status"><span>9:41</span><span class="sig"><i></i><i></i><i></i><i></i><span class="batt"><i></i></span></span></div>
+  <div class="nav"><div class="l tap" onclick="back()">‹</div><h1>我的办件</h1></div>
+  <div class="content">
+    <div class="search">🔍 搜索办件</div>
+    <div style="display:flex;gap:26px;font-size:14px;margin:4px 0 12px"><b>全部</b><span style="color:#888">办理中</span><span style="color:#888">已完成</span></div>
+    <div class="card"><div style="display:flex;justify-content:space-between"><b style="font-size:14px">2027 年度城乡居民医保缴费</b><span>400.00</span></div><div style="color:#999;font-size:11px;margin-top:6px">已完成 · 2026-11-27</div><div style="text-align:right;font-size:12px;color:#666;margin-top:6px">查看详情 ›</div></div>
+    <div class="card"><b style="font-size:14px">社保缴费记录查询</b><div style="color:#999;font-size:11px;margin-top:6px">已完成 · 2026-11-20</div><div style="text-align:right;font-size:12px;color:#666;margin-top:6px">查看详情 ›</div></div>
+    <div class="card"><b style="font-size:14px">个人参保证明下载</b><div style="color:#999;font-size:11px;margin-top:6px">已完成 · 2026-11-18</div><div style="text-align:right;font-size:12px;color:#666;margin-top:6px">查看详情 ›</div></div>
+    <div class="card"><b style="font-size:14px">城乡居民参保登记</b><div style="color:#999;font-size:11px;margin-top:6px">办理中 · 预计 3 个工作日</div><div style="text-align:right;font-size:12px;color:#666;margin-top:6px">查看详情 ›</div></div>
+  </div>
+</section>
+
+</div>
+<div class="hint">低保真可点击原型 · 支付宝市民中心（现有流程）</div>
+<div id="toast" style="position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:rgba(0,0,0,.78);color:#fff;font-size:12px;padding:9px 16px;border-radius:18px;opacity:0;transition:.25s;pointer-events:none;z-index:30"></div>
+<script>
+var stack = [];
+var busy = false;
+function go(id){
+  var cur = document.querySelector('.screen.on');
+  if(!cur || cur.id === id) return;
+  stack.push(cur.id);
+  cur.classList.remove('on');
+  document.getElementById(id).classList.add('on');
+  if(id === 's7' && !busy){
+    busy = true;
+    setTimeout(function(){ busy = false; if(document.getElementById('s7').classList.contains('on')) go('s9'); }, 1800);
+  }
+  document.querySelectorAll('.content').forEach(function(c){ c.scrollTop = 0; });
+}
+function back(){
+  var id = stack.pop();
+  if(!id) return;
+  document.querySelector('.screen.on').classList.remove('on');
+  document.getElementById(id).classList.add('on');
+}
+function reset(){
+  document.querySelectorAll('.screen').forEach(function(s){ s.classList.remove('on'); });
+  document.getElementById('s1').classList.add('on');
+  stack = [];
+}
+function toast(msg){
+  var t = document.getElementById('toast');
+  t.textContent = msg; t.style.opacity = 1;
+  clearTimeout(t._h); t._h = setTimeout(function(){ t.style.opacity = 0; }, 1600);
+}
+</script>
+</body>
+</html>
